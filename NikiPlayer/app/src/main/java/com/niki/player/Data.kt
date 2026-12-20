@@ -40,20 +40,36 @@ object M3uParser {
     }
 }
 
+const val UA = "VLC/3.0.18 LibVLC/3.0.18"
+
 object Net {
     suspend fun load(url: String): List<Channel> = withContext(Dispatchers.IO) {
+        var last: Exception = IOException("Gabim i panjohur")
+        for (attempt in 1..2) {
+            try {
+                return@withContext fetch(url)
+            } catch (e: Exception) {
+                last = e
+            }
+        }
+        throw last
+    }
+
+    private fun fetch(url: String): List<Channel> {
         val c = URL(url).openConnection() as HttpURLConnection
-        c.connectTimeout = 20000
-        c.readTimeout = 60000
+        c.connectTimeout = 30000
+        c.readTimeout = 180000
         c.instanceFollowRedirects = true
-        c.setRequestProperty("User-Agent", "NikiPlayer/1.0")
+        c.setRequestProperty("User-Agent", UA)
+        c.setRequestProperty("Accept", "*/*")
+        c.setRequestProperty("Connection", "close")
         try {
             val code = c.responseCode
             if (code !in 200..299) throw IOException("HTTP $code")
             val text = c.inputStream.bufferedReader().use { it.readText() }
             val list = M3uParser.parse(text)
             if (list.isEmpty()) throw IOException("Playlista është bosh ose e pavlefshme")
-            list
+            return list
         } finally {
             c.disconnect()
         }

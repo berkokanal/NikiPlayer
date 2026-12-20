@@ -313,7 +313,7 @@ fun PlayerScreen(start: Channel, queue: List<Channel>, onExit: () -> Unit) {
     val exo = remember {
         val ds = DefaultHttpDataSource.Factory()
             .setAllowCrossProtocolRedirects(true)
-            .setUserAgent("NikiPlayer/1.0")
+            .setUserAgent(UA)
         ExoPlayer.Builder(ctx).setMediaSourceFactory(DefaultMediaSourceFactory(ds)).build()
     }
 
